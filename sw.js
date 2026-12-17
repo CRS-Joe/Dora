@@ -1,5 +1,5 @@
 // Offline cache: the app shell and map data are kept so the map still works on weak mobile data.
-const C='thai-explorer-v4';
+const C='thai-explorer-v5';
 const CORE=['./','index.html','data/cm.json','data/cm-base.json','data/cm-pois.json','manifest.webmanifest','icon-192.png',
  'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js','https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});

@@ -29,7 +29,7 @@ def layer(r):
     if 'museum' in k and c>=0.6: return 'museum'
     if k=='bakery' and c>=0.9: return 'cafe'
     return None
-out=collections.defaultdict(list); seen=collections.defaultdict(list)
+out=collections.defaultdict(list); det=collections.defaultdict(list); seen=collections.defaultdict(list)
 for r in sorted(t,key=lambda r:-(r['confidence'] or 0)):
     L=layer(r)
     if not L: continue
@@ -49,6 +49,17 @@ for r in sorted(t,key=lambda r:-(r['confidence'] or 0)):
     if L=='shop':
         n=re.sub(r'\s+',' ',n)[:40]
     out[L].append([round(lat*1e5),round(lng*1e5),n[:60]])
+    a=(r['addresses'] or [{}])[0] if r['addresses'] else {}
+    addr=', '.join(x for x in [a.get('freeform'),a.get('locality')] if x)[:90]
+    web=next((w for w in (r['websites'] or []) if w and w.startswith('http')),'')
+    soc=next((w for w in (r['socials'] or []) if w and w.startswith('http')),'')
+    ph=(r['phones'] or [''])[0] or ''
+    d=[tx(r),addr,ph,web[:120],soc[:120] if not web else '']
+    while d and not d[-1]: d.pop()
+    det[L].append(d)
 s=json.dumps(out,separators=(',',':'),ensure_ascii=False)
 open(f'/home/user/thaimap/data/{city}-pois.json','w').write(s)
+sd=json.dumps(det,separators=(',',':'),ensure_ascii=False)
+open(f'/home/user/thaimap/data/{city}-details.json','w').write(sd)
+print('details',len(sd)//1024,'KB')
 print(city,len(s)//1024,'KB',{k:len(v) for k,v in out.items()})

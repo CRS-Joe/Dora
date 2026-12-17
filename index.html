@@ -279,8 +279,8 @@ function hoursText(p,d){const ss=sess(p,d);return ss.length?ss.map(([a,b])=>a===
 
 /* ---------- map ---------- */
 const map=L.map('map',{preferCanvas:true,zoomControl:false,attributionControl:true,minZoom:10,maxZoom:19,zoomSnap:.5,tap:true}).setView([18.7895,98.985],14);
-map.attributionControl.setPrefix(false).addAttribution('Map data © OpenStreetMap contributors, Overture Maps');
-const baseR=L.canvas({padding:.3});const poiR=L.canvas({padding:.3});
+window.__map=map;map.attributionControl.setPrefix(false).addAttribution('Map data © OpenStreetMap contributors, Overture Maps');
+const baseR=L.canvas({padding:.3});const poiR=L.canvas({padding:.3,tolerance:12});
 map.createPane('base');map.getPane('base').style.zIndex=200;
 map.createPane('areas');map.getPane('areas').style.zIndex=300;
 let baseLayers=L.layerGroup().addTo(map),roadGroups={},areaG=L.layerGroup(),curG={},dataG={},baseMk=null,labelG=L.layerGroup().addTo(map);
@@ -352,8 +352,7 @@ function buildCurated(){
  // areas
  areaG.clearLayers();
  for(const a of D.cur.areas){const c=a.color||'#5b4bb7';
-  const circ=L.circle([a.lat,a.lng],{radius:a.r,pane:'areas',color:c,weight:2,dashArray:'6 6',fillColor:c,fillOpacity:.07,interactive:true,renderer:poiR});
-  circ.on('click',()=>openDetail(a.id));areaG.addLayer(circ);
+  const circ=L.circle([a.lat,a.lng],{radius:a.r,color:c,weight:2,dashArray:'6 6',fillColor:c,fillOpacity:.07,interactive:false,renderer:baseR,pane:'base'});areaG.addLayer(circ);
   const lb=L.marker([a.lat,a.lng],{interactive:false,icon:L.divIcon({className:'',iconSize:[160,20],iconAnchor:[80,10],html:`<div class="albl" style="--c:${c}">${esc(a.name)}</div>`})});lb._amax=15.5;areaG.addLayer(lb)}
  curG.areas=areaG;
  buildSaved();
@@ -382,16 +381,20 @@ function renderChips(){$('#chips').innerHTML=LAYERS.map(l=>{const n=l.kind==='d'
 $('#chips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const id=b.dataset.l;S.layerOn[id]=!S.layerOn[id];store.set('layers',S.layerOn);applyLayers();
  if(S.layerOn[id]&&LBY[id].kind==='d')toast(LBY[id].label+': '+(D.pois[id]||[]).length+' places shown (from Overture Maps; hours not checked)')});
 
+/* ---------- point details (loaded on first tap) ---------- */
+const detCache={};
+function loadDetails(){const k=CITIES[S.city].key;if(!detCache[k])detCache[k]=getJSON('data/'+k+'-details.json').catch(()=>{delete detCache[k];return null});return detCache[k]}
+const catName=t=>t?t.replace(/_/g,' ').replace(/^./,c=>c.toUpperCase()):'';
 /* ---------- item lookup ---------- */
 function getItem(id){if(D.byId[id])return D.byId[id];
- if(id.startsWith('p:')){const[,l,i]=id.split(':');const r=D.pois[l]?.[+i];if(!r)return null;return{id,name:r[2]||LBY[l].label,lat:r[0]/1e5,lng:r[1]/1e5,_t:'poi',_l:l}}
+ if(id.startsWith('p:')){const[,l,i]=id.split(':');const r=D.pois[l]?.[+i];if(!r)return null;const dd=D.det?.[l]?.[+i]||[];const nm=r[2]||LBY[l].label;return{id,name:nm,lat:r[0]/1e5,lng:r[1]/1e5,_t:'poi',_l:l,cat:catName(dd[0]),addr:dd[1]||'',phone:dd[2]||'',web:dd[3]||'',soc:dd[4]||'',q:nm+(dd[1]?', '+dd[1]:', '+CITIES[S.city].name)}}
  if(saved[id])return{...saved[id],_t:'saved'};return null}
 const dist=(a,b,c,d)=>{const R=6371e3,r=Math.PI/180;const x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*R};
 const fmtD=m=>m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(m<10000?1:0)+' km';
 const walk=m=>m<2500?Math.max(1,Math.round(m*1.3/80))+' min walk':Math.round(m*1.4/1000/22*60+4)+' min by car';
 function refPoint(){const b=store.get('base:'+S.city,null);return b}
 function distTxt(p){const b=refPoint();if(!b||p.lat==null)return'';return fmtD(dist(b[0],b[1],p.lat,p.lng))}
-const gmaps=p=>p._t==='poi'||!p.q?`https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`:`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.q)}`;
+const gmaps=p=>p.lat==null?`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.q||p.name)}`:`https://www.google.com/maps/search/${encodeURIComponent((p.name||'').split(' (')[0])}/@${(+p.lat).toFixed(6)},${(+p.lng).toFixed(6)},18z`;
 const gdir=p=>`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
 
 /* ---------- sheet & tabs ---------- */
@@ -495,7 +498,10 @@ function tTips(){const t=D.cur.tips;let h='';
  return h}
 
 /* ---------- detail ---------- */
-function openDetail(id){const p=getItem(id);if(!p)return;S.detail=id;if(S.sheet==='low')setSheet('mid');render();$('#body').scrollTop=0;
+let selMk=null;
+function openDetail(id){const p=getItem(id);if(!p)return;S.detail=id;
+ if(id.startsWith('p:')&&!D.det){loadDetails().then(d=>{if(d&&S.detail===id){D.det=d;render()}else if(d)D.det=d})}if(S.sheet==='low')setSheet('mid');render();$('#body').scrollTop=0;
+ if(selMk){map.removeLayer(selMk);selMk=null}if(p.lat!=null&&p._t==='poi')selMk=L.circleMarker([p.lat,p.lng],{radius:12,color:LBY[p._l].c,weight:3,fill:false,interactive:false}).addTo(map);
  if(p.lat!=null){const z=Math.max(map.getZoom(),p._t==='areas'?15:16);flyTo(p.lat,p.lng,p._t==='areas'?15:z)}}
 function flyTo(lat,lng,z){const mobile=!matchMedia('(min-width:900px)').matches;const sh=mobile?$('#sheet').getBoundingClientRect().height:0;
  const pt=map.project([lat,lng],z).add([mobile?0:-210,sh/2-30]);map.flyTo(map.unproject(pt,z),z,{duration:.6})}
@@ -510,7 +516,12 @@ function detailHtml(id){const p=getItem(id);if(!p)return'';const t=p._t;const sv
  const kv=[['Best for',p.best_for],['Insider tip',p.tip],['Getting there',p.transit],['Price',p.price],['Hours',!p.days&&p.hrs],['Area',p.area]].filter(x=>x[1]);
  if(kv.length)h+=`<dl class="kv">${kv.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
  if(p.tags)h+=`<div class="tags">${p.tags.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`;
- if(t==='poi')h+=`<p class="note">From Overture Maps place data. Check opening hours in Google Maps before you go.</p>`;
+ if(t==='poi'){const safe=u=>/^https:\/\//.test(u)?u:'';const kv2=[['Type',p.cat],['Address',p.addr],['Phone',p.phone]].filter(x=>x[1]);
+  if(!D.det)h+=`<p class="note">Loading details…</p>`;
+  if(kv2.length)h+=`<dl class="kv">${kv2.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
+  const links=[[safe(p.web),'Website'],[safe(p.soc),'Facebook / social']].filter(x=>x[0]);
+  if(links.length)h+=`<div class="btns" style="margin-top:0">${links.map(([u,l])=>`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`).join('')}</div>`;
+  h+=`<p class="note">From Overture Maps place data. Tap Google Maps for opening hours, photos and reviews.</p>`}
  if(t==='areas'){const inside=D.items.filter(i=>i.lat!=null&&dist(i.lat,i.lng,p.lat,p.lng)<p.r*1.1);if(inside.length)h+=`<div class="h"><h3>In this area</h3></div><div class="list">${inside.map(i=>row(i,i.days?stHtml(status(i)):'')).join('')}</div>`}
  const dt=distTxt(p);if(dt)h+=`<p class="note">${dt} from your base</p>`;
  h+=`<div class="btns">${p.lat!=null?`<a class="btn p" href="${gdir(p)}" target="_blank" rel="noopener">Directions</a><a class="btn" href="${gmaps(p)}" target="_blank" rel="noopener">Google Maps</a>`:''}
@@ -519,7 +530,7 @@ function detailHtml(id){const p=getItem(id);if(!p)return'';const t=p._t;const sv
  if(sv)h+=`<label class="note" for="note">Our note${sv.by?' (saved by '+esc(sv.by)+')':''}</label><textarea id="note" data-act="note" placeholder="e.g. try the mango sticky rice stall at the far end">${esc(sv.note||'')}</textarea>`;
  return h+'</div>'}
 const ACT={
- back(){S.detail=null;render()},
+ back(){S.detail=null;if(selMk){map.removeLayer(selMk);selMk=null}render()},
  sf(b){shopF=b.dataset.v;render()},
  swf(b){swF=b.dataset.v;render()},
  day(b){S.day=+b.dataset.d;render()},
