@@ -368,10 +368,16 @@ function buildData(){for(const k in dataG)map.removeLayer(dataG[k]);dataG={};
  const z=map.getZoom();
  for(const l of LAYERS.filter(l=>l.kind==='d')){const arr=D.pois[l.id]||[];l.n=arr.length;
   const g=L.layerGroup();
-  arr.forEach((r,i)=>{const m=L.circleMarker([r[0]/1e5,r[1]/1e5],{renderer:poiR,radius:z>=16?6:z>=14?4.5:3.2,color:'#fff',weight:1.2,fillColor:l.c,fillOpacity:1});
-   m.on('click',()=>openDetail('p:'+l.id+':'+i));g.addLayer(m)});
+  arr.forEach((r,i)=>{const m=L.circleMarker([r[0]/1e5,r[1]/1e5],{renderer:poiR,radius:z>=16?6:z>=14?4.5:3.2,color:'#fff',weight:1.2,fillColor:l.c,fillOpacity:1,interactive:false});g.addLayer(m)});
   dataG[l.id]=g}
  applyLayers()}
+// tap on the map picks the nearest visible dot within reach
+map.on('click',e=>{if(!D.pois)return;const P=e.containerPoint,b=map.getBounds().pad(.05);let best=null,bd=22;const near=[];
+ for(const l of LAYERS){if(l.kind!=='d'||!S.layerOn[l.id])continue;const arr=D.pois[l.id]||[];
+  for(let i=0;i<arr.length;i++){const la=arr[i][0]/1e5,ln=arr[i][1]/1e5;if(!b.contains([la,ln]))continue;const q=map.latLngToContainerPoint([la,ln]);const d=Math.hypot(q.x-P.x,q.y-P.y);if(d<22)near.push(['p:'+l.id+':'+i,d]);if(d<bd){bd=d;best='p:'+l.id+':'+i}}}
+ const close=near.filter(x=>x[1]<bd+3).sort((a,c)=>a[1]-c[1]);
+ if(close.length>1){S.detail=null;S.pick=close.slice(0,8).map(x=>x[0]);if(S.sheet==='low')setSheet('mid');render();$('#body').scrollTop=0;return}
+ if(best)openDetail(best,true)});
 function applyLayers(){
  for(const l of LAYERS){const g=l.kind==='d'?dataG[l.id]:curG[l.id];if(!g)continue;const on=!!S.layerOn[l.id];if(on&&!map.hasLayer(g))g.addTo(map);if(!on&&map.hasLayer(g))map.removeLayer(g)}
  if(map.hasLayer(labelG)!==!!(S.layerOn.markets||S.layerOn.sights)){}
@@ -400,7 +406,7 @@ const gdir=p=>`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.l
 /* ---------- sheet & tabs ---------- */
 const TABS=[['today','Today'],['markets','Markets'],['areas','Areas'],['eat','Eat & drink'],['see','See, do & nails'],['shop','Shop'],['near','Near me'],['list','Our list'],['tips','Tips']];
 $('#tabs').innerHTML=TABS.map(([k,v])=>`<button role="tab" data-t="${k}">${v}</button>`).join('');
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.t;S.detail=null;store.set('tab',S.tab);if(S.sheet==='low')setSheet('mid');render();$('#body').scrollTop=0});
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.t;S.detail=null;S.pick=null;store.set('tab',S.tab);if(S.sheet==='low')setSheet('mid');render();$('#body').scrollTop=0});
 function setSheet(s){S.sheet=s;document.documentElement.style.setProperty('--sheet-h',matchMedia('(min-width:900px)').matches?'0px':{low:'110px',mid:'44dvh',high:'86dvh'}[s]);setTimeout(()=>map.invalidateSize(),260)}
 {let y0=null,h0=0;const g=$('#grab');
  g.addEventListener('pointerdown',e=>{y0=e.clientY;h0=$('#sheet').getBoundingClientRect().height;g.setPointerCapture(e.pointerId)});
@@ -408,7 +414,9 @@ function setSheet(s){S.sheet=s;document.documentElement.style.setProperty('--she
  g.addEventListener('pointerup',e=>{if(y0==null)return;const dy=y0-e.clientY;$('#sheet').style.transition='';$('#sheet').style.height='';y0=null;
   if(Math.abs(dy)<6){setSheet(S.sheet==='low'?'mid':S.sheet==='mid'?'high':'low');return}
   const h=h0+dy,H=innerHeight;setSheet(h<H*.28?'low':h<H*.65?'mid':'high')});}
-function render(){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab&&!S.detail));
+function render(){if(S.detail)S.pick=null;
+ if(S.pick){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected','false'));$('#body').innerHTML=`<button class="back" data-act="back">‹ Back</button><div class="h"><h2>Places here</h2><span class="note">${S.pick.length}</span></div><div class="list">${S.pick.map(getItem).filter(Boolean).map(p=>row({...p,sub:LBY[p._l].label})).join('')}</div>`;return}
+document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab&&!S.detail));
  const el=$('#body');if(S.detail){el.innerHTML=detailHtml(S.detail);return}
  el.innerHTML=({shop:tShop,today:tToday,markets:tMarkets,areas:tAreas,eat:tEat,see:tSee,near:tNear,list:tList,tips:tTips}[S.tab]||tToday)();
  $('#cross').classList.toggle('on',S.tab==='near'&&!S.detail&&!myPos)}
@@ -499,9 +507,10 @@ function tTips(){const t=D.cur.tips;let h='';
 
 /* ---------- detail ---------- */
 let selMk=null;
-function openDetail(id){const p=getItem(id);if(!p)return;S.detail=id;
+function openDetail(id,keep){const p=getItem(id);if(!p)return;S.detail=id;
  if(id.startsWith('p:')&&!D.det){loadDetails().then(d=>{if(d&&S.detail===id){D.det=d;render()}else if(d)D.det=d})}if(S.sheet==='low')setSheet('mid');render();$('#body').scrollTop=0;
- if(selMk){map.removeLayer(selMk);selMk=null}if(p.lat!=null&&p._t==='poi')selMk=L.circleMarker([p.lat,p.lng],{radius:12,color:LBY[p._l].c,weight:3,fill:false,interactive:false}).addTo(map);
+ if(selMk){map.removeLayer(selMk);selMk=null}if(p.lat!=null&&p._t==='poi')selMk=L.circleMarker([p.lat,p.lng],{renderer:poiR,radius:12,color:LBY[p._l].c,weight:3,fill:false,interactive:false}).addTo(map);
+ if(keep&&p.lat!=null){const q=map.latLngToContainerPoint([p.lat,p.lng]);const top=$('#sheet').getBoundingClientRect().top;const wide=matchMedia('(min-width:900px)').matches;if(q.y>110&&q.y<(wide?innerHeight:top)-30&&(!wide||q.x>430))return}
  if(p.lat!=null){const z=Math.max(map.getZoom(),p._t==='areas'?15:16);flyTo(p.lat,p.lng,p._t==='areas'?15:z)}}
 function flyTo(lat,lng,z){const mobile=!matchMedia('(min-width:900px)').matches;const sh=mobile?$('#sheet').getBoundingClientRect().height:0;
  const pt=map.project([lat,lng],z).add([mobile?0:-210,sh/2-30]);map.flyTo(map.unproject(pt,z),z,{duration:.6})}
@@ -530,7 +539,7 @@ function detailHtml(id){const p=getItem(id);if(!p)return'';const t=p._t;const sv
  if(sv)h+=`<label class="note" for="note">Our note${sv.by?' (saved by '+esc(sv.by)+')':''}</label><textarea id="note" data-act="note" placeholder="e.g. try the mango sticky rice stall at the far end">${esc(sv.note||'')}</textarea>`;
  return h+'</div>'}
 const ACT={
- back(){S.detail=null;if(selMk){map.removeLayer(selMk);selMk=null}render()},
+ back(){S.detail=null;S.pick=null;if(selMk){map.removeLayer(selMk);selMk=null}render()},
  sf(b){shopF=b.dataset.v;render()},
  swf(b){swF=b.dataset.v;render()},
  day(b){S.day=+b.dataset.d;render()},
@@ -603,7 +612,7 @@ function locate(){if(!navigator.geolocation){toast('Location isn\'t available he
  if(watch!=null){follow=!follow;if(follow&&myPos)map.flyTo(myPos,Math.max(map.getZoom(),16));$('#loc').setAttribute('aria-pressed',follow);return}
  toast('Finding you…');follow=true;$('#loc').setAttribute('aria-pressed','true');
  watch=navigator.geolocation.watchPosition(pos=>{const first=!myPos;myPos=[pos.coords.latitude,pos.coords.longitude];
-   if(!meMk){meAcc=L.circle(myPos,{radius:pos.coords.accuracy,color:'#1a73e8',weight:1,fillOpacity:.1,interactive:false}).addTo(map);meMk=L.marker(myPos,{icon:L.divIcon({className:'',iconSize:[18,18],iconAnchor:[9,9],html:'<div class="me"></div>'}),zIndexOffset:1000,interactive:false}).addTo(map)}
+   if(!meMk){meAcc=L.circle(myPos,{renderer:baseR,pane:'base',radius:pos.coords.accuracy,color:'#1a73e8',weight:1,fillOpacity:.1,interactive:false}).addTo(map);meMk=L.marker(myPos,{icon:L.divIcon({className:'',iconSize:[18,18],iconAnchor:[9,9],html:'<div class="me"></div>'}),zIndexOffset:1000,interactive:false}).addTo(map)}
    else{meMk.setLatLng(myPos);meAcc.setLatLng(myPos).setRadius(pos.coords.accuracy)}
    if(first){const other=Object.entries(CITIES).find(([k,c])=>dist(myPos[0],myPos[1],c.center[0],c.center[1])<60000);if(other&&other[0]!==S.city){location.hash=other[0]}}
    if(follow||first)map.setView(myPos,Math.max(map.getZoom(),16));
