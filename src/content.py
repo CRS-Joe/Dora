@@ -237,3 +237,25 @@ BKK_PANTS = {
   "Platinum Fashion Mall and Pratunam are cheapest if you buy several pieces. Sizes run small, so try before buying.",
   "For light trousers: Uniqlo for basics, Chatuchak's sections 2–4 for linen and cotton, and JBB if you want something special."
  ]}
+
+# Ice cream & desserts (Dec 2026 searches: Time Out, CityLife, Thaiger, Asia City, Gurulist); pins from Overture place data.
+CM_SWEETS = [
+ ["7 Senses Gelato","เซเว่น เซนส์ เจลาโต้",18.79684,98.96960,"Nimman Soi 11","Chiang Mai's most-praised gelato: matcha coconut, salted caramel, blueberry cheesecake.","Ice cream"],
+ ["Lyke and Lia","ไลค์ แอนด์ เลีย",18.78999,98.99708,"Chang Moi Rd, near Warorot","Chiang Mai's own small-batch ice cream brand: mascarpone, pistachio, tiramisu.","Ice cream"],
+ ["Jardin d'Été","ฌาร์แดง เดเต้",18.77057,98.97415,"Sanambin Rd, near the airport","Homemade gelato, cakes and good coffee in a garden café.","Ice cream"],
+ ["Cheevit Cheeva","ชีวิต ชีวา",18.79507,98.97102,"Siri Mangkalajarn Soi 7, near Nimman","Huge, fluffy Korean-style bingsu (milk snow ice) with Thai toppings. Share one.","Desserts"],
+ ["After You (Nimman)","อาฟเตอร์ ยู",18.79499,98.96899,"Nimman Soi 17","Thailand's dessert-café chain: Shibuya honey toast and Thai-tea kakigori (shaved ice).","Desserts"],
+ ["Mango Tango (Nimman)","แมงโก้ แทงโก้",18.79689,98.96766,"Nimman Rd","Everything mango: mango sticky rice, mango pudding, mango ice cream.","Desserts"]
+]
+BKK_SWEETS = [
+ ["Guss Damn Good (Ploenchit)","กัส แดมน์ กู๊ด",13.74265,100.54931,"Phloen Chit Rd","Bangkok's favourite craft ice cream, with Thai-inspired flavours. There's another branch on Sala Daeng Rd.","Ice cream"],
+ ["Coconut Culture","โคโคนัท คัลเจอร์",13.76274,100.49451,"Phra Athit Rd, near Khao San","A Thaiger top-five pick. Coconut ice cream, plus mangosteen and mango sticky rice.","Ice cream"],
+ ["Nuttaporn coconut ice cream","นัฐพร ไอศครีมกะทิสด",13.75181,100.49756,"Phraeng Phuthon, Old Town","A decades-old shophouse making fresh coconut ice cream the traditional way. Add sticky rice and peanuts.","Ice cream"],
+ ["SCRUMP Gelateria","สครัมป์",13.74612,100.53963,"CentralWorld, 7th floor","One of the best gelato makers in town, with a wide range of flavours.","Ice cream"],
+ ["Ghignoni","กิโยนี่",13.72868,100.53394,"Thaniya Plaza, Silom","Authentic Italian gelato from a Tuscan gelateria.","Ice cream"],
+ ["Azabu Sabo (ICONSIAM)","อาซาบุ ซาโบะ",13.72669,100.50945,"Siam Takashimaya, ICONSIAM","Japanese soft serve and matcha in the famous triangular cone.","Ice cream"],
+ ["Mae Varee mango sticky rice","แม่วารี",13.72398,100.57935,"Corner of Thonglor (Sukhumvit 55)","Bangkok's most famous mango sticky rice. Takeaway only, and worth it.","Desserts"],
+ ["Make Me Mango (Tha Tien)","เมค มี แมงโก้",13.74512,100.49129,"Maharat Rd, by Wat Pho","A mango dessert café, perfect after the temples.","Desserts"],
+ ["After You (Tha Maharaj)","อาฟเตอร์ ยู ท่ามหาราช",13.75496,100.48865,"Tha Maharaj, by the river","Honey toast and Thai-tea shaved ice, with river views.","Desserts"],
+ ["Mango Tango (Siam Square)","แมงโก้ แทงโก้ สยาม",13.74522,100.53280,"Siam Square Soi 3","The original mango dessert shop. Good for a cool break in Siam.","Desserts"]
+]
