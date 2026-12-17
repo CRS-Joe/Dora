@@ -34,7 +34,7 @@ def snap(items,city,maxd):
             print(f'  snap {it["name"][:40]:40} -> {n[:40]:40} {d:6.0f} m')
             it['lat'],it['lng']=round(la,5),round(ln,5)
         else: print(f'  keep {it["name"][:40]}')
-def build(key,C,markets,tips):
+def build(key,C,markets,tips,nails):
     city={'cm':'Chiang Mai','bkk':'Bangkok'}[key]
     for m in markets:
         if m.get('open')=='00:00' and m.get('close')=='23:59': m.pop('open');m.pop('close')
@@ -43,7 +43,12 @@ def build(key,C,markets,tips):
     food=[dict(name=s[0],thai=s[1],lat=s[2],lng=s[3],area=s[4],desc=s[5],hrs=s[6],price=s[7]) for s in C['food']]
     cafes=[dict(name=s[0],thai=s[1],lat=s[2],lng=s[3],area=s[4],desc=s[5]) for s in C['cafes']]
     do=[dict(name=s[0],thai=s[1],lat=s[2],lng=s[3],desc=s[4],hrs=s[5],area=s[6],q=None) for s in C['do']]
-    for grp,arr in [('markets',markets),('sights',sights),('food',food),('cafes',cafes),('do',do)]:
+    nailsL=[dict(name=s[0],thai=s[1],lat=s[2],lng=s[3],area=s[4],desc=s[5],hrs=s[6] or None) for s in nails]
+    for x in nailsL:
+        h=x.pop('hrs')
+        if h and re.search(r'\d',h) and ':' in h: x['hrs']=h
+        elif h: x['best_for']=h
+    for grp,arr in [('nails',nailsL),('markets',markets),('sights',sights),('food',food),('cafes',cafes),('do',do)]:
         for x in arr:
             x['id']=grp+':'+slug(x['name'])
             if 'q' not in x: x['q']=x['name'].split('(')[0].strip()+', '+city
@@ -51,7 +56,7 @@ def build(key,C,markets,tips):
     print(key,'markets');snap(markets,key,1500)
     print(key,'food/cafes/sights');snap(food,key,800);snap(cafes,key,800);snap(sights,key,800)
     areas=[dict(id='areas:'+slug(a[0]),name=a[0],lat=float(a[1].split(',')[0]),lng=float(a[1].split(',')[1]),r=a[2],color=a[3],vibe=a[4],tags=a[5]) for a in C['areas']]
-    out=dict(markets=markets,sights=sights,food=food,cafes=cafes,do=do,areas=areas,picks=C['picks'],today=C['today'],
+    out=dict(nails=nailsL,markets=markets,sights=sights,food=food,cafes=cafes,do=do,areas=areas,picks=C['picks'],today=C['today'],
       dishes=[dict(en=d[0],th=d[1],desc=d[2]) for d in C['dishes']],
       tips={'sections':[{'title':'Know before you go','items':tips},{'title':'Thailand basics','items':COMMON_TIPS}]},
       phrases=[dict(th=p[0],en=p[1],say=p[2]) for p in PHRASES])
@@ -59,5 +64,5 @@ def build(key,C,markets,tips):
     for p in C['picks']:
         if p not in ids: print('MISSING PICK',p)
     json.dump(out,open(f'../data/{key}.json','w'),ensure_ascii=False,separators=(',',':'))
-build('cm',CM,json.load(open('cm_markets.json')),CM_TIPS)
-build('bkk',BKK,json.load(open('bkk_markets.json')),BKK_TIPS)
+build('cm',CM,json.load(open('cm_markets.json')),CM_TIPS,CM_NAILS)
+build('bkk',BKK,json.load(open('bkk_markets.json')),BKK_TIPS,BKK_NAILS)

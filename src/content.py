@@ -187,3 +187,21 @@ PHRASES = [
  ["จอดตรงนี้","Stop here","jot trong nee"],
  ["ช่วยด้วย","Help!","chuay duay!"]
 ]
+
+# Nail salons: picks from Time Out, Tripadvisor and salon listings (Dec 2026 searches); pins are from Overture place data.
+CM_NAILS = [
+ ["Ritchi Nail Studio","ริชชี่ เนล สตูดิโอ",18.79311,99.00304,"Warorot / riverside","Time Out pick. Relaxed local studio, careful work and a wide creative range, at fair prices. Popular with locals and visitors.","Gel, nail art"],
+ ["Six-Natures Organic Nail Spa","ซิกส์เนเจอร์ส",18.79766,98.96755,"Nimman Soi 9","Organic, non-toxic, cruelty-free products. English-speaking staff. There's a second branch near Tha Phae Gate.","11:00–20:00 daily"],
+ ["Rosy Beauty House","โรซี่ บิวตี้ เฮาส์",18.79465,98.97191,"Near Nimman / Siri Mangkalajarn Soi 9","Nails plus a hair spa. Can be booked on GoWabi.",""],
+ ["Chic's Nail Salon","ชิคส์ เนล ซาลอน",18.79502,98.99001,"Old City (Ratchapakhinai Rd)","An Old City favourite on Tripadvisor. The foot scrub gets good reviews.",""],
+ ["Heavenly Nails","เฮฟเว่นลี่ เนลส์",18.78110,98.99413,"Sridonchai Rd, near the Night Bazaar","Simple and friendly, just outside the Old City. Prices start around 200 THB.","From about 200 THB"],
+ ["Nail Is Happy","เนล อิส แฮปปี้",18.78818,98.95348,"Suthep student area","Time Out pick. A bit hidden, known for bold colours and lots of nail charms and accessories.","Student prices"]
+]
+BKK_NAILS = [
+ ["Kantima Salon (Siam Square)","กันติมา ซาลอน สยามสแควร์",13.74511,100.53207,"Siam Square Soi 2, 3rd floor","Time Out pick and Instagram favourite. Hand-drawn custom nail art, often under 1,500 THB. Book ahead.","Custom art"],
+ ["Kantima Salon (Charoen Nakhon)","กันติมา ซาลอน เจริญนคร",13.72457,100.50875,"Charoen Nakhon Soi 10, near ICONSIAM","The riverside branch, handy after ICONSIAM.",""],
+ ["LebLab (Lido Connect)","เล็บแล็บ ลิโด้ คอนเนค",13.74620,100.53230,"Lido Connect 2nd floor, Siam","Time Out pick for vibrant, playful nail art. The pin is approximate (Lido Connect building).",""],
+ ["Morning Kiss (Siam)","มอร์นิ่ง คิส",13.74516,100.53314,"Centerpoint Siam Square, 2nd floor","A reliable chain for gel and infills. Further branches at Siam Center and CentralWorld.",""],
+ ["So Happening Nails & Lashes Spa","โซ แฮปเพนนิ่ง เนลส์",13.72451,100.58386,"Ekkamai Soi 12","Featured in Thaiger's top five (listed under the Thonglor area). Nails, lashes and spa.","10:00–20:00"],
+ ["Eclair Hands Nail Studio","เอแคลร์แฮนด์ เนล สตูดิโอ",13.74017,100.54934,"Soi Ruam Ruedee, Ploenchit","One of Bangkok's best-known nail studios. Older guides list it on Sukhumvit 49, so check the address when booking.","Book ahead"]
+]
