@@ -214,6 +214,7 @@ const ICON={
  food:'<svg viewBox="0 0 24 24"><path d="M3 11h18a9 9 0 01-18 0zM7 2c0 2 2 2 2 4M12 2c0 2 2 2 2 4M17 2c0 2-2 2-2 4" stroke="#fff" stroke-width="1.8" fill="none"/><path d="M3 11h18a9 9 0 01-18 0z"/></svg>',
  cafe:'<svg viewBox="0 0 24 24"><path d="M4 8h13v6a5 5 0 01-5 5H9a5 5 0 01-5-5zM17 10h2a2 2 0 010 4h-2"/></svg>',
  do:'<svg viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.3 4.6L18.4 21 12 17.3 5.6 21l1.7-6.8L2 9.6 9 9z"/></svg>',
+ shops:'<svg viewBox="0 0 24 24"><path d="M12 3a2.5 2.5 0 012.5 2.5c0 1-.6 1.6-1.5 2.1L12 8.2V10l9 6v2H3v-2l9-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  nails:'<svg viewBox="0 0 24 24"><path d="M9 2h6v5H9zM8 8h8l1 3v9a2 2 0 01-2 2H9a2 2 0 01-2-2v-9z"/></svg>',
  area:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>',
  star:'<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.3-8-11a5 5 0 018-4 5 5 0 018 4c0 5.7-8 11-8 11z"/></svg>'
@@ -227,6 +228,8 @@ const LAYERS=[
  {id:'cafes',label:'Top cafés',c:'#7b4a2b',kind:'c',on:1},
  {id:'areas',label:'Areas',c:'#5b4bb7',kind:'c',on:1},
  {id:'do',label:'Things to do',c:'#0e7c86',kind:'c',on:1},
+ {id:'shops',label:'Clothes picks',c:'#2b8a8a',kind:'c',on:1},
+ {id:'clothes',label:'All clothes shops',c:'#5fb3b3',kind:'d',on:0},
  {id:'nails',label:'Top nails',c:'#d63384',kind:'c',on:1},
  {id:'nail',label:'All nail salons',c:'#e67fb4',kind:'d',on:0},
  {id:'cafe',label:'All cafés',c:'#a0714f',kind:'d',on:0},
@@ -332,11 +335,11 @@ async function loadCity(slug){const c=CITIES[slug];if(cache[slug])return cache[s
 
 /* ---------- curated markers ---------- */
 function pinIcon(kind,color,cls=''){return L.divIcon({className:'',iconSize:[30,30],iconAnchor:[15,30],html:`<div class="pin ${cls}" style="--c:${color}">${ICON[kind]||ICON.do}</div>`})}
-function allItems(){const c=D.cur;return[...c.markets.map(x=>({...x,_t:'markets'})),...c.food.map(x=>({...x,_t:'food'})),...c.sights.map(x=>({...x,_t:'sights'})),...c.cafes.map(x=>({...x,_t:'cafes'})),...c.do.map(x=>({...x,_t:'do'})),...(c.nails||[]).map(x=>({...x,_t:'nails'}))]}
-const KIND={markets:'market',food:'food',sights:'sight',cafes:'cafe',do:'do',nails:'nails'};
+function allItems(){const c=D.cur;return[...c.markets.map(x=>({...x,_t:'markets'})),...c.food.map(x=>({...x,_t:'food'})),...c.sights.map(x=>({...x,_t:'sights'})),...c.cafes.map(x=>({...x,_t:'cafes'})),...c.do.map(x=>({...x,_t:'do'})),...(c.nails||[]).map(x=>({...x,_t:'nails'})),...(c.shops||[]).map(x=>({...x,_t:'shops'}))]}
+const KIND={markets:'market',food:'food',sights:'sight',cafes:'cafe',do:'do',nails:'nails',shops:'shops'};
 function buildCurated(){
  for(const k in curG)map.removeLayer(curG[k]);curG={};labelG.clearLayers();
- for(const t of['markets','food','sights','cafes','do','nails']){const g=L.layerGroup();
+ for(const t of['markets','food','sights','cafes','do','nails','shops']){const g=L.layerGroup();
   for(const p of D.items.filter(i=>i._t===t)){if(p.lat==null)continue;
    const st=t==='markets'?status(p):null;const col=LBY[t].c;
    const m=L.marker([p.lat,p.lng],{icon:pinIcon(KIND[t],col,st?(st.s==='open'?'open':st.s==='closed'?'off':''):''),title:p.name,zIndexOffset:t==='markets'?500:0,riseOnHover:true});
@@ -389,7 +392,7 @@ const gmaps=p=>p._t==='poi'||!p.q?`https://www.google.com/maps/search/?api=1&que
 const gdir=p=>`https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;
 
 /* ---------- sheet & tabs ---------- */
-const TABS=[['today','Today'],['markets','Markets'],['areas','Areas'],['eat','Eat & drink'],['see','See, do & nails'],['near','Near me'],['list','Our list'],['tips','Tips']];
+const TABS=[['today','Today'],['markets','Markets'],['areas','Areas'],['eat','Eat & drink'],['see','See, do & nails'],['shop','Shop'],['near','Near me'],['list','Our list'],['tips','Tips']];
 $('#tabs').innerHTML=TABS.map(([k,v])=>`<button role="tab" data-t="${k}">${v}</button>`).join('');
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.tab=b.dataset.t;S.detail=null;store.set('tab',S.tab);if(S.sheet==='low')setSheet('mid');render();$('#body').scrollTop=0});
 function setSheet(s){S.sheet=s;document.documentElement.style.setProperty('--sheet-h',matchMedia('(min-width:900px)').matches?'0px':{low:'110px',mid:'44dvh',high:'86dvh'}[s]);setTimeout(()=>map.invalidateSize(),260)}
@@ -401,7 +404,7 @@ function setSheet(s){S.sheet=s;document.documentElement.style.setProperty('--she
   const h=h0+dy,H=innerHeight;setSheet(h<H*.28?'low':h<H*.65?'mid':'high')});}
 function render(){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===S.tab&&!S.detail));
  const el=$('#body');if(S.detail){el.innerHTML=detailHtml(S.detail);return}
- el.innerHTML=({today:tToday,markets:tMarkets,areas:tAreas,eat:tEat,see:tSee,near:tNear,list:tList,tips:tTips}[S.tab]||tToday)();
+ el.innerHTML=({shop:tShop,today:tToday,markets:tMarkets,areas:tAreas,eat:tEat,see:tSee,near:tNear,list:tList,tips:tTips}[S.tab]||tToday)();
  $('#cross').classList.toggle('on',S.tab==='near'&&!S.detail&&!myPos)}
 function row(p,right=''){const t=p._t;const col=t==='poi'?LBY[p._l].c:LBY[t]?.c||'#888';const sub=p.sub??(p.area||p.best_for||'');
  return `<button class="row" data-id="${esc(p.id)}"><span class="dot" style="--c:${col}"></span><span><b>${esc(p.name)}</b><small>${esc(sub)}</small></span><span class="r">${right}</span></button>`}
@@ -447,10 +450,20 @@ function tEat(){const f=D.items.filter(i=>i._t==='food'),c=D.items.filter(i=>i._
  return `<div class="h"><h2>Eat</h2><span class="note">${f.length}</span></div><p class="lead">Places that come up again and again. Most are cheap and cash only, and the best ones sell out.</p><div class="list">${f.map(p=>row(p,distTxt(p))).join('')}</div>
  <div class="h"><h2>Coffee</h2><span class="note">${c.length}</span></div><div class="list">${c.map(p=>row(p,distTxt(p))).join('')}</div>
  ${D.cur.dishes?`<div class="h"><h2>Dishes to hunt down</h2></div>`+D.cur.dishes.map(d=>`<div class="phr" style="cursor:default"><span><b>${esc(d.en)}</b> <span class="e">${esc(d.desc)}</span></span><span class="t">${esc(d.th)}</span></div>`).join(''):''}`}
+let shopF='all';
+function tShop(){const P=D.cur.pants;const sh=D.items.filter(i=>i._t==='shops').filter(x=>shopF==='all'||x.f.includes(shopF));
+ const mk=ids=>ids.map(id=>D.byId[id]).filter(Boolean);
+ const FL={h:'Hippie / elephant pants',t:'Lightweight trousers'};
+ let h=`<div class="h"><h2>Clothes shopping</h2></div><div class="seg"><button data-act="sf" data-v="all" aria-pressed="${shopF==='all'}">Everything</button><button data-act="sf" data-v="h" aria-pressed="${shopF==='h'}">${FL.h}</button><button data-act="sf" data-v="t" aria-pressed="${shopF==='t'}">${FL.t}</button></div>`;
+ h+=`<div class="h"><h3>Shops worth the trip</h3><span class="note">${sh.length}</span></div><div class="list">${sh.map(p=>row({...p,sub:p.area+' · '+p.f.split('').map(k=>k==='h'?'hippie pants':'light trousers').join(', ')},distTxt(p))).join('')}</div>`;
+ if(P){for(const k of (shopF==='all'?['h','t']:[shopF])){const ms=mk(P[k]);if(ms.length)h+=`<div class="h"><h3>Markets for ${FL[k].toLowerCase()}</h3></div><div class="list">${ms.map(p=>row({...p,sub:p.area||p.best_for},stHtml(status(p)))).join('')}</div>`}
+  h+=`<div class="h"><h3>Buying tips</h3></div>`+P.tips.map(t=>`<div class="card"><p>${esc(t)}</p></div>`).join('')}
+ h+=`<p class="note">Turn on “All clothes shops” in the chips row to see every clothing shop in the map data.</p>`;
+ return h}
 function tSee(){const s=D.items.filter(i=>i._t==='sights'),d=D.items.filter(i=>i._t==='do'),nl=D.items.filter(i=>i._t==='nails');
  return `<div class="h"><h2>Sights</h2><span class="note">${s.length}</span></div><div class="list">${s.map(p=>row(p,distTxt(p))).join('')}</div><div class="h"><h2>Things to do</h2><span class="note">${d.length}</span></div><div class="list">${d.map(p=>row(p,distTxt(p))).join('')}</div>${nl.length?`<div class="h"><h2>Nails</h2><span class="note">${nl.length}</span></div><p class="lead">Picks from Time Out, Tripadvisor and booking sites. Turn on “All nail salons” in the chips row for every salon nearby. Booking ahead (Instagram, LINE or GoWabi) helps for nail art.</p><div class="list">${nl.map(p=>row(p,distTxt(p))).join('')}</div>`:''}`}
 function tNear(){const c=myPos?{lat:myPos[0],lng:myPos[1]}:map.getCenter();const base=refPoint();
- const cats=[['seven','Nearest 7-Eleven'],['pharm','Pharmacy'],['money','Money exchange'],['cafe','Café'],['massage','Massage'],['laundry','Laundry'],['nail','Nail salon'],['shop','Supermarket'],['health','Hospital']];
+ const cats=[['seven','Nearest 7-Eleven'],['pharm','Pharmacy'],['money','Money exchange'],['cafe','Café'],['massage','Massage'],['laundry','Laundry'],['nail','Nail salon'],['clothes','Clothes shop'],['shop','Supermarket'],['health','Hospital']];
  const near=(arr,lat,lng,k=1)=>arr.map((r,i)=>[i,dist(lat,lng,r[0]/1e5,r[1]/1e5)]).sort((a,b)=>a[1]-b[1]).slice(0,k);
  let h=myPos?`<div class="h"><h2>Near you</h2></div><p class="lead">Using your phone's location (blue dot). Tap the arrow button again to follow you as you walk.</p>`:`<div class="h"><h2>Near the crosshair</h2></div><p class="lead">Tap the arrow button to use your phone's location. Or drag the map until the orange crosshair sits where you are.</p>`;h+=`
  <div class="btns" style="margin-top:0"><button class="btn" data-act="setbase">Set ${myPos?'my location':'crosshair'} as our base (hotel)</button>${base?'<button class="btn" data-act="gobase">Go to base</button>':''}</div><div class="list">`;
@@ -502,6 +515,7 @@ function detailHtml(id){const p=getItem(id);if(!p)return'';const t=p._t;const sv
  return h+'</div>'}
 const ACT={
  back(){S.detail=null;render()},
+ sf(b){shopF=b.dataset.v;render()},
  day(b){S.day=+b.dataset.d;render()},
  mf(b){S.mfilter=b.dataset.v;render()},
  driver(){const p=getItem(S.detail);$('#drvT').textContent=p.thai||p.name;$('#drvE').textContent=p.thai?p.name:'';$('#drv').classList.add('on')},

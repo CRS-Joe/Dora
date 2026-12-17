@@ -13,6 +13,7 @@ def layer(r):
     if SUP.search(n) and k in ('grocery_store','convenience_store','supermarket','shopping','food_and_beverage_store','department_store','shopping_mall','hypermarket','warehouse_club','') and c>=0.5:
         return 'shop'
     if k=='nail_salon' and c>=0.8: return 'nail'
+    if k in('clothing_store','womens_clothing_store','mens_clothing_store','fashion_and_apparel_store','fashion_boutique','second_hand_clothing_store','vintage_clothing_store') and c>=0.9: return 'clothes'
     if k=='pharmacy' and c>=0.6: return 'pharm'
     if k in('coffee_shop','cafe','coffee_roastery') and c>=0.85: return 'cafe'
     if k=='buddhist_place_of_worship' and c>=0.5 and re.search(r'wat|วัด|temple',nl): return 'temple'

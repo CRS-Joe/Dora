@@ -205,3 +205,35 @@ BKK_NAILS = [
  ["So Happening Nails & Lashes Spa","โซ แฮปเพนนิ่ง เนลส์",13.72451,100.58386,"Ekkamai Soi 12","Featured in Thaiger's top five (listed under the Thonglor area). Nails, lashes and spa.","10:00–20:00"],
  ["Eclair Hands Nail Studio","เอแคลร์แฮนด์ เนล สตูดิโอ",13.74017,100.54934,"Soi Ruam Ruedee, Ploenchit","One of Bangkok's best-known nail studios. Older guides list it on Sukhumvit 49, so check the address when booking.","Book ahead"]
 ]
+
+# Clothes shopping (Dec 2026 searches: Time Out Chiang Mai, Monocle, Nation Thailand, travel listings). f: h = hippie/elephant pants, t = light trousers.
+CM_SHOPS = [
+ ["Bai Bua","ใบบัว",18.78800,98.98600,"Ratchadamnoen Rd, Old City","Linen and cotton clothes, plus elephant pants in less usual designs, at good prices. The pin is approximate (on Ratchadamnoen Rd), so use Directions, which searches by name.","ht","Mid"],
+ ["Si Tong","ศรีทอง",18.79250,98.99750,"42 Wichayanon Rd, Chang Moi","Handmade linen clothes sewn on site, with not an elephant print in sight. Time Out pick. Mostly womenswear but worth a look for both of you. The pin is approximate.","t","Mid · 08:00–17:30"],
+ ["Adorn with Studio Naenna","สตูดิโอแนนนา",18.79965,98.96804,"Nimman Soi 1","Hand-woven, naturally dyed cotton from a long-running village weaving project. Beautiful, breathable and made to last.","ht","Splurge"],
+ ["UNIQLO Central Chiang Mai (Airport Plaza)","ยูนิโคล่ เซ็นทรัล เชียงใหม่",18.76916,98.97464,"Central Chiang Mai mall, 2nd floor","The no-fuss option for lightweight trousers: linen-blend, AIRism and chino styles in Western sizes.","t","Mid · 10:00–21:00"],
+ ["UNIQLO Central Festival","ยูนิโคล่ เซ็นทรัลเฟสติวัล",18.80628,99.01791,"Central Festival mall","The second Uniqlo, north-east of the city.","t","Mid · 11:00–21:00"]
+]
+BKK_SHOPS = [
+ ["JBB menswear","เจบีบี",13.74560,100.54073,"Gaysorn Tower 2nd floor, Ratchaprasong","Bangkok designer tailoring made for the tropical heat, with excellent linen. Premium prices (a linen shirt costs around 3,800 THB).","t","Splurge"],
+ ["UNIQLO Siam Paragon","ยูนิโคล่ สยามพารากอน",13.74711,100.53488,"Siam Paragon, 1st floor","Reliable lightweight trousers (linen-blend, AIRism) in Western sizes, right on the BTS.","t","Mid · 10:00–22:00"],
+ ["Bobae Market","ตลาดโบ๊เบ๊",13.75156,100.51771,"Krung Kasem Rd, by the canal","A wholesale clothing market. Very cheap T-shirts, trousers and elephant pants, especially if you buy several.","ht","Cheap · early morning to mid-afternoon"]
+]
+CM_PANTS = {
+ "h":["markets:sunday-walking-street","markets:saturday-walking-street-wualai","markets:chiang-mai-night-bazaar","markets:warorot-market-kad-luang","markets:ton-lamyai-flower-market"],
+ "t":["markets:warorot-market-kad-luang","markets:kad-na-mor-cmu-front-gate"],
+ "tips":[
+  "Elephant and hippie pants cost about 100–200 THB at markets. Thai-made versions in nicer fabric cost 300–1,000 THB in shops.",
+  "Feel the fabric: the cheapest ones are thin rayon (often imported copies) that fades and tears. Cotton or a thicker rayon lasts much longer.",
+  "Warorot's upper floors and the hill-tribe stalls near Ton Lamyai sell cotton fisherman pants and handwoven trousers, which are cooler than polyester.",
+  "Thai sizes run small: try XL or XXL, check the length, and haggle a little at markets (not in shops)."
+ ]}
+BKK_PANTS = {
+ "h":["markets:chatuchak-weekend-market","markets:khao-san-road","markets:pratunam-market","markets:platinum-fashion-mall"],
+ "t":["markets:platinum-fashion-mall","markets:chatuchak-weekend-market"],
+ "tips":[
+  "Chatuchak has the biggest choice of elephant pants. Khao San has them everywhere, at tourist prices, so haggle.",
+  "For better-quality Thai designs, look for brands like Greyhound Original or Bangkok Tales in the malls (around 1,000 THB).",
+  "Platinum Fashion Mall and Pratunam are cheapest if you buy several pieces. Sizes run small, so try before buying.",
+  "For light trousers: Uniqlo for basics, Chatuchak's sections 2–4 for linen and cotton, and JBB if you want something special."
+ ]}
